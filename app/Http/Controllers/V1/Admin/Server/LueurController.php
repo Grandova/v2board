@@ -11,6 +11,7 @@ class LueurController extends Controller
 {
     public function save(Request $request)
     {
+        $id = $request->input('id');
         $params = $request->validate([
             'show' => 'sometimes|in:0,1',
             'name' => 'required|string|max:255|not_regex:/\p{Cc}/u',
@@ -19,16 +20,19 @@ class LueurController extends Controller
             'route_id' => 'nullable|array',
             'parent_id' => [
                 'nullable', 'integer',
-                Rule::exists('v2_server_lueur', 'id')->whereNot('id', (int)$request->input('id'))
+                Rule::exists('v2_server_lueur', 'id')->whereNull('parent_id')->whereNot('id', (int)$id)
             ],
-            'host' => 'required|string|max:255|not_regex:/[\s\p{Cc}]/u',
+            'host' => 'required|string|regex:/^.{1,255}$/|not_regex:/[\s\p{Cc}]/u',
             'port' => 'required|integer|between:1,65535',
             'server_port' => 'required|integer|between:1,65535',
             'tags' => 'nullable|array',
-            'rate' => 'required|numeric|min:0'
+            'rate' => 'required|regex:/^\d{1,8}(\.\d{1,2})?$/'
         ]);
 
-        $server = $request->input('id') ? ServerLueur::findOrFail($request->input('id')) : new ServerLueur();
+        if ($id && isset($params['parent_id']) && ServerLueur::where('parent_id', $id)->exists()) {
+            abort(422, '该节点存在子节点，无法设置父节点');
+        }
+        $server = $id ? ServerLueur::findOrFail($id) : new ServerLueur();
         return response(['data' => $server->fill($params)->save()]);
     }
 

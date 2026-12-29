@@ -7,7 +7,6 @@ use Symfony\Component\Yaml\Yaml;
 
 class ClashMeta
 {
-    // Meraki 两端解码器共用的格式常量，不用于用户鉴权。
     public const MERAKI_PASSWORD = 'PasswordYouStupidFuck';
 
     public $flag = 'meta';
@@ -27,8 +26,7 @@ class ClashMeta
         }
 
         $user = $this->user;
-        $uuid = $user['uuid'];
-        $key = strlen($uuid) === 64 && ctype_xdigit($uuid) ? strtolower($uuid) : hash('sha256', $uuid);
+        $key = hash('sha256', $user['uuid']);
         $proxies = [];
         foreach ($this->servers as $server) {
             $proxies[] = [
@@ -42,7 +40,6 @@ class ClashMeta
         }
 
         $yaml = Yaml::dump(['proxies' => $proxies], 2, 4, Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE);
-        // Meraki 订阅格式为 Base64(salt || nonce || AES-GCM 密文 || tag)。
         $salt = random_bytes(16);
         $nonce = random_bytes(12);
         $subscriptionKey = sodium_crypto_pwhash(

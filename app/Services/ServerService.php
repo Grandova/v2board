@@ -195,8 +195,8 @@ class ServerService
     public function getAvailableLueur(User $user)
     {
         $servers = [];
-        $nodes = ServerLueur::where('show', 1)->orderBy('sort', 'ASC')->get();
-        foreach ($nodes as $node) {
+        $nodes = ServerLueur::where('show', 1)->orderBy('sort', 'ASC');
+        foreach ($nodes->cursor() as $node) {
             if (!in_array($user->group_id, $node['group_id'])) continue;
             $node['type'] = 'lueur';
             $servers[] = $node->toArray();

@@ -44,7 +44,9 @@ class LueurTest extends TestCase
         ];
         $this->postJson("$url/save", ['port' => '1-2', 'server_port' => 65536] + $node)
             ->assertJsonValidationErrors(['port', 'server_port']);
-        $this->postJson("$url/save", $node)->assertOk();
+        $this->postJson("$url/save", ['rate' => '0.333', 'host' => str_repeat('港', 86)] + $node)
+            ->assertJsonValidationErrors(['rate', 'host']);
+        $this->postJson("$url/save", ['rate' => '1.25'] + $node)->assertOk();
         $this->postJson("$url/save", ['id' => 1, 'parent_id' => '1'] + $node)->assertJsonValidationErrors('parent_id');
         $this->postJson("$url/copy", ['id' => 1])->assertOk();
         $this->assertDatabaseHas('v2_server_lueur', ['id' => 2, 'show' => 0]);
@@ -52,6 +54,10 @@ class LueurTest extends TestCase
         $this->getJson("/api/v1/server/UniProxy/config?$query")->assertJsonPath('server_port', 2049);
         $this->getJson("/api/v1/server/UniProxy/user?$query")->assertJsonPath('users.0.id', 42);
         $this->postJson("$url/save", ['id' => 2, 'parent_id' => 1] + $node)->assertOk();
+        $this->postJson("$url/save", ['id' => 1, 'parent_id' => 2] + $node)->assertJsonValidationErrors('parent_id');
+        $this->postJson("$url/save", $node)->assertOk();
+        $this->postJson("$url/save", ['id' => 1, 'parent_id' => 3] + $node)->assertStatus(422);
+        $this->postJson("$url/drop", ['id' => 3])->assertOk();
         $this->postJson("$url/drop", ['id' => 1])->assertStatus(422);
         $this->postJson("$url/drop", ['id' => 2])->assertOk();
         $this->assertDatabaseCount('v2_server_lueur', 1);

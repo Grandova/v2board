@@ -105937,6 +105937,7 @@
                 },
                 "\u66f4\u591a\u89e3\u7b54"))), y.a.createElement(N["a"], {
                     value: e.parent_id || "",
+                    disabled: lueur && !!e.id && !e.parent_id && n.some(t=>t.type === "lueur" && t.parent_id === e.id),
                     onChange: e=>this.formChange("parent_id", e),
                     style: {
                         width: "100%"
@@ -105946,7 +105947,7 @@
                     value: ""
                 },
                 "\u65e0"), n.map(t=>{
-                    if ((lueur ? "lueur" : "anytls") === t.type && t.id !== e.id) return y.a.createElement(N["a"].Option, {
+                    if (t.id !== e.id && (lueur ? t.type === "lueur" && !t.parent_id : t.type === "anytls")) return y.a.createElement(N["a"].Option, {
                         key: Math.random(),
                         value: t.id
                     },
