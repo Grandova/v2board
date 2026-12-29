@@ -13,6 +13,7 @@ use App\Models\ServerVmess;
 use App\Models\ServerTrojan;
 use App\Models\ServerTuic;
 use App\Models\ServerAnytls;
+use App\Models\ServerLueur;
 use App\Utils\CacheKey;
 use App\Utils\Helper;
 use Illuminate\Support\Facades\Cache;
@@ -191,6 +192,18 @@ class ServerService
         return $servers;
     }
 
+    public function getAvailableLueur(User $user)
+    {
+        $servers = [];
+        $nodes = ServerLueur::where('show', 1)->orderBy('sort', 'ASC')->get();
+        foreach ($nodes as $node) {
+            if (!in_array($user->group_id, $node['group_id'])) continue;
+            $node['type'] = 'lueur';
+            $servers[] = $node->toArray();
+        }
+        return $servers;
+    }
+
     public function getAvailableV2node(User $user)
     {
         $servers = [];
@@ -226,7 +239,7 @@ class ServerService
         return $servers;
     }
 
-    public function getAvailableServers(User $user)
+    public function getAvailableServers(User $user, bool $includeLueur = true)
     {
         $servers = array_merge(
             $this->getAvailableShadowsocks($user),
@@ -236,6 +249,7 @@ class ServerService
             $this->getAvailableHysteria($user),
             $this->getAvailableVless($user),
             $this->getAvailableAnyTLS($user),
+            $includeLueur ? $this->getAvailableLueur($user) : [],
             $this->getAvailableV2node($user)
         );
         $tmp = array_column($servers, 'sort');
@@ -245,6 +259,9 @@ class ServerService
                 $server['mport'] = (string)$server['port'];
             } else {
                 $server['port'] = (int)$server['port'];
+            }
+            if ($server['type'] === 'lueur') {
+                $server['last_check_at'] = Cache::get(CacheKey::get('SERVER_LUEUR_LAST_CHECK_AT', $server['parent_id'] ?? $server['id']));
             }
             $server['is_online'] = (time() - 300 > $server['last_check_at']) ? 0 : 1;
             $server['cache_key'] = "{$server['type']}-{$server['id']}-{$server['updated_at']}-{$server['is_online']}";
@@ -382,6 +399,15 @@ class ServerService
         return $servers;
     }
 
+    public function getAllLueur()
+    {
+        $servers = ServerLueur::orderBy('sort', 'ASC')->get()->toArray();
+        foreach ($servers as $k => $v) {
+            $servers[$k]['type'] = 'lueur';
+        }
+        return $servers;
+    }
+
     public function getAllV2node()
     {
         $servers = ServerV2node::orderBy('sort', 'ASC')
@@ -435,6 +461,7 @@ class ServerService
             $this->getAllHysteria(),
             $this->getAllVLess(),
             $this->getAllAnyTLS(),
+            $this->getAllLueur(),
             $this->getAllV2node()
         );
         $this->mergeData($servers);
@@ -477,6 +504,8 @@ class ServerService
                 return ServerVless::find($serverId);
             case 'anytls':
                 return ServerAnytls::find($serverId);
+            case 'lueur':
+                return ServerLueur::find($serverId);
             default:
                 return false;
         }

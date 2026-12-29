@@ -80239,8 +80239,8 @@
             switchLoading: {},
             saveLoading: !1
         };
-        t["default"] = {
-            name: "serverAnyTLS",
+        t["default"] = (name, protocol)=>({
+            name,
             state: i()({}, s),
             reducers: {
                 setState(e, t) {
@@ -80261,7 +80261,7 @@
                                 switch (e.prev = e.next) {
                                 case 0:
                                     return e.next = 2,
-                                    Object(o["b"])("/" + window.settings.secure_path + "/server/anytls/update", {
+                                    Object(o["b"])("/" + window.settings.secure_path + "/server/" + protocol + "/update", {
                                         id: n,
                                         [r]: i
                                     });
@@ -80294,7 +80294,7 @@
                                 switch (e.prev = e.next) {
                                 case 0:
                                     return e.next = 2,
-                                    Object(o["b"])("/" + window.settings.secure_path + "/server/anytls/drop", {
+                                    Object(o["b"])("/" + window.settings.secure_path + "/server/" + protocol + "/drop", {
                                         id: n
                                     });
                                 case 2:
@@ -80326,7 +80326,7 @@
                                 switch (e.prev = e.next) {
                                 case 0:
                                     return e.next = 2,
-                                    Object(o["b"])("/" + window.settings.secure_path + "/server/anytls/copy", {
+                                    Object(o["b"])("/" + window.settings.secure_path + "/server/" + protocol + "/copy", {
                                         id: n
                                     });
                                 case 2:
@@ -80367,7 +80367,7 @@
                                     });
                                 case 2:
                                     return e.next = 4,
-                                    Object(o["b"])("/" + window.settings.secure_path + "/server/anytls/save", n);
+                                    Object(o["b"])("/" + window.settings.secure_path + "/server/" + protocol + "/save", n);
                                 case 4:
                                     return t = e.sent,
                                     e.next = 7,
@@ -80398,7 +80398,7 @@
                     })()
                 }
             }
-        }
+        })
     },
     callV2node: function(e, t, n) {
         "use strict";
@@ -105704,10 +105704,10 @@
             constructor(e) {
                 super(e),
                 this.state = {
-                    server: this.props.record || {
+                    server: this.props.record || (e.lueur ? {rate: 1} : {
                         insecure: 0,
                         rate: 1
-                    },
+                    }),
                     visible: !1,
                     childDrawer: {
                         visible: !1
@@ -105722,7 +105722,7 @@
             save() {
                 var e = this.state.server;
                 this.props.dispatch({
-                    type: "serverAnyTLS/save",
+                    type: this.props.lueur ? "serverLueur/save" : "serverAnyTLS/save",
                     params: e,
                     callback: ()=>{
                         this.onShow()
@@ -105788,7 +105788,8 @@
             }
             render() {
                 var e = this.state.server,
-                t = this.props.serverAnyTLS.saveLoading,
+                t = this.props.saveLoading,
+                lueur = this.props.lueur,
                 n = this.props.serverManage.servers,
                 r = this.props.serverGroup.groups,
                 i = this.props.serverRoute.routes;
@@ -105867,7 +105868,7 @@
                     className: "row"
                 },
                 y.a.createElement("div", {
-                    className: "form-group col-md-4 col-xs-12"
+                    className: lueur ? "form-group col-md-6 col-xs-12" : "form-group col-md-4 col-xs-12"
                 },
                 y.a.createElement("label", null, "\u8fde\u63a5\u7aef\u53e3"), y.a.createElement(s["a"], {
                     placeholder: "\u7528\u6237\u8fde\u63a5\u7aef\u53e3",
@@ -105876,7 +105877,7 @@
                         this.formChange("port", e.target.value)
                     }
                 })), y.a.createElement("div", {
-                    className: "form-group col-md-4 col-xs-12"
+                    className: lueur ? "form-group col-md-6 col-xs-12" : "form-group col-md-4 col-xs-12"
                 },
                 y.a.createElement("label", null, "\u670d\u52a1\u7aef\u53e3"), y.a.createElement(s["a"], {
                     placeholder: "\u670d\u52a1\u7aef\u5f00\u653e\u7aef\u53e3",
@@ -105884,7 +105885,7 @@
                     onChange: e=>{
                         this.formChange("server_port", e.target.value)
                     }
-                })), y.a.createElement("div", {
+                })), !lueur && y.a.createElement("div", {
                     className: "form-group col-md-4 col-xs-12"
                 },
                 y.a.createElement("label", null, y.a.createElement(u["a"], {
@@ -105909,14 +105910,14 @@
                     key: 1,
                     value: 1
                 },
-                "\u662f")))), y.a.createElement("div", {
+                "\u662f")))), !lueur && y.a.createElement("div", {
                     className: "form-group"
                 },
                 y.a.createElement("label", null, "\u670d\u52a1\u5668\u540d\u79f0\u6307\u793a(sni)"), y.a.createElement(s["a"], {
                     placeholder: "\u5f53\u8282\u70b9\u5730\u5740\u4e0e\u8bc1\u4e66\u4e0d\u4e00\u81f4\u65f6\u7528\u4e8e\u8bc1\u4e66\u9a8c\u8bc1",
                     value: e.server_name,
                     onChange: e=>this.formChange("server_name", e.target.value)
-                })), y.a.createElement("div", {
+                })), !lueur && y.a.createElement("div", {
                     className: "row"
                 }, y.a.createElement("div", {
                     className: "form-group col-md-12 col-xs-12"
@@ -105945,7 +105946,7 @@
                     value: ""
                 },
                 "\u65e0"), n.map(t=>{
-                    if ("anytls" === t.type && t.id !== e.id) return y.a.createElement(N["a"].Option, {
+                    if ((lueur ? "lueur" : "anytls") === t.type && t.id !== e.id) return y.a.createElement(N["a"].Option, {
                         key: Math.random(),
                         value: t.id
                     },
@@ -105991,13 +105992,13 @@
                 }, this.renderChildDrawer())))
             }
         }
-        var mAnyTLS = Object(_["c"])(e=>{
-            var t = e.serverAnyTLS,
+        var mAnyTLS = Object(_["c"])((e, props)=>{
+            var t = props.lueur ? e.serverLueur : e.serverAnyTLS,
             n = e.serverGroup,
             r = e.serverManage,
             i = e.serverRoute;
             return {
-                serverAnyTLS: t,
+                saveLoading: t.saveLoading,
                 serverGroup: n,
                 serverManage: r,
                 serverRoute: i
@@ -106726,6 +106727,10 @@
                     return y.a.createElement(g["a"], {
                         color: "#4080FF"
                     }, t)
+                case "lueur":
+                    return y.a.createElement(g["a"], {
+                        color: "#147D78"
+                    }, t)
                 case "anytls":
                     return y.a.createElement(g["a"], {
                         color: "#FF8C00"
@@ -106750,6 +106755,8 @@
                     return "serverTuic/".concat(t);
                 case "vless":
                     return "serverVless/".concat(t);
+                case "lueur":
+                    return "serverLueur/".concat(t);
                 case "anytls":
                     return "serverAnyTLS/".concat(t);
                 case "v2node":
@@ -106817,8 +106824,9 @@
                         record: e
                     }, y.a.createElement("a", null, y.a.createElement(m["a"], {
                         type: "edit"
-                    }), " \u7f16\u8f91")), "anytls" === e.type && y.a.createElement(mAnyTLS, {
-                        key: e.id,
+                    }), " \u7f16\u8f91")), ["anytls", "lueur"].includes(e.type) && y.a.createElement(mAnyTLS, {
+                        lueur: e.type === "lueur",
+                        key: e.type + e.id,
                         record: e
                     }, y.a.createElement("a", null, y.a.createElement(m["a"], {
                         type: "edit"
@@ -106848,7 +106856,7 @@
                     dataIndex: "id",
                     key: "id",
                     width: 150,
-                    filters: ["V2node", "Shadowsocks", "Vmess", "Trojan", "Hysteria", "Tuic", "Vless", "AnyTLS"].map(e=>({
+                    filters: ["V2node", "Shadowsocks", "Vmess", "Trojan", "Hysteria", "Tuic", "Vless", "AnyTLS", "Lueur"].map(e=>({
                         text: e,
                         value: e
                     })),
@@ -107000,7 +107008,10 @@
                         key: Math.random()
                     }, y.a.createElement("a", null, this.getTypeTag("vless", "VLess")))), y.a.createElement(p["a"].Item, null, y.a.createElement(mAnyTLS, {
                         key: Math.random()
-                    }, y.a.createElement("a", null, this.getTypeTag("anytls", "AnyTLS")))))
+                    }, y.a.createElement("a", null, this.getTypeTag("anytls", "AnyTLS")))), y.a.createElement(p["a"].Item, null, y.a.createElement(mAnyTLS, {
+                        key: Math.random(),
+                        lueur: !0
+                    }, y.a.createElement("a", null, this.getTypeTag("lueur", "Lueur")))))
                 }, y.a.createElement(l["a"], null, y.a.createElement(m["a"], {
                     type: "plus"
                 }))), y.a.createElement(s["a"], {
@@ -107139,7 +107150,8 @@
                     record: this.record
                 }, y.a.createElement("a", null, y.a.createElement(m["a"], {
                     type: "form"
-                }), " \u7f16\u8f91")), "anytls" === (null === (r = this.record) || void 0 === r ? void 0 : r.type) && y.a.createElement(mAnyTLS, {
+                }), " \u7f16\u8f91")), ["anytls", "lueur"].includes(null === (r = this.record) || void 0 === r ? void 0 : r.type) && y.a.createElement(mAnyTLS, {
+                    lueur: this.record.type === "lueur",
                     key: Math.random(),
                     record: this.record
                 }, y.a.createElement("a", null, y.a.createElement(m["a"], {
@@ -112030,7 +112042,10 @@
             }, n("wtDr").default)),
             u.model(i()({
                 namespace: "serverAnyTLS"
-            }, n("callAnyTLS").default)),
+            }, n("callAnyTLS").default("serverAnyTLS", "anytls"))),
+            u.model(i()({
+                namespace: "serverLueur"
+            }, n("callAnyTLS").default("serverLueur", "lueur"))),
             u.model(i()({
                 namespace: "serverV2node"
             }, n("callV2node").default)),

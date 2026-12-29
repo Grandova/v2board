@@ -14,6 +14,7 @@ use App\Services\ServerService;
 use App\Services\UserService;
 use App\Utils\Helper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ClientController extends Controller
 {
@@ -27,7 +28,16 @@ class ClientController extends Controller
         $userService = new UserService();
         if ($userService->isAvailable($user)) {
             $serverService = new ServerService();
-            $servers = $serverService->getAvailableServers($user);
+            $types = $request->input('types');
+            $meraki = stripos((string)$request->userAgent(), 'Meraki/') === 0 && in_array($types, [null, '', 'all'], true);
+            if ($flag === 'lueur' || ($flag === 'meta' && ($types === 'lueur' || $meraki))) {
+                if (!$user->uuid || $user->u + $user->d >= $user->transfer_enable) abort(403);
+                if (RateLimiter::hit('lueur:' . $user->id, 60) > 6) {
+                    abort(429, __('Too many requests, please try again later.'));
+                }
+                return (new ClashMeta($user, $serverService->getAvailableLueur($user)))->handleLueur();
+            }
+            $servers = $serverService->getAvailableServers($user, false);
             $protocol = null;
             if ($flag) {
                 if (!strpos($flag, 'sing')) {

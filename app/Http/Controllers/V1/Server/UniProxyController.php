@@ -287,6 +287,11 @@ class UniProxyController extends Controller
                     $response['obfs-password'] = $this->nodeInfo->obfs_password ?? null;
                 }
                 break;
+            case 'lueur':
+                $response = [
+                    'server_port' => $this->nodeInfo->server_port
+                ];
+                break;
             case 'anytls':
                 $response = [
                     'server_port' => $this->nodeInfo->server_port,

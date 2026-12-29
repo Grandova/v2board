@@ -28,6 +28,7 @@ class ManageController extends Controller
             'tuic',
             'hysteria',
             'anytls',
+            'lueur',
             'v2node'
         ) ?? [];
         if (empty($params)) {
@@ -39,6 +40,7 @@ class ManageController extends Controller
                 'tuic'        => $_POST['tuic'] ?? null,
                 'hysteria'    => $_POST['hysteria'] ?? null,
                 'anytls'      => $_POST['anytls'] ?? null,
+                'lueur'       => $_POST['lueur'] ?? null,
                 'v2node'      => $_POST['v2node'] ?? null,
             ];
         }

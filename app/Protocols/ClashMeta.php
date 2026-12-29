@@ -17,6 +17,47 @@ class ClashMeta
         $this->servers = $servers;
     }
 
+    public function handleLueur()
+    {
+        $password = config('services.meraki.subscription_password');
+        if (!is_string($password) || $password === '') abort(503, '未配置 Meraki 订阅口令');
+        if (!extension_loaded('sodium') || !extension_loaded('openssl')) {
+            abort(500, 'Lueur 订阅需要 PHP sodium 和 openssl 扩展');
+        }
+
+        $user = $this->user;
+        $uuid = $user['uuid'];
+        $key = strlen($uuid) === 64 && ctype_xdigit($uuid) ? strtolower($uuid) : hash('sha256', $uuid);
+        $proxies = [];
+        foreach ($this->servers as $server) {
+            $proxies[] = [
+                'name' => $server['name'],
+                'type' => 'lueur',
+                'server' => $server['host'],
+                'port' => (int)$server['port'],
+                'key' => $key,
+                'udp' => false
+            ];
+        }
+
+        $yaml = Yaml::dump(['proxies' => $proxies], 2, 4, Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE);
+        // Meraki 订阅格式为 Base64(salt || nonce || AES-GCM 密文 || tag)。
+        $salt = random_bytes(16);
+        $nonce = random_bytes(12);
+        $subscriptionKey = sodium_crypto_pwhash(
+            32, $password, $salt, 2, 65536 * 1024, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13
+        );
+        $body = openssl_encrypt($yaml, 'aes-256-gcm', $subscriptionKey, OPENSSL_RAW_DATA, $nonce, $tag);
+        sodium_memzero($subscriptionKey);
+        if ($body === false || strlen($tag) !== 16) abort(500, 'Lueur 订阅加密失败');
+
+        return response(base64_encode($salt . $nonce . $body . $tag), 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Cache-Control' => 'private, no-store',
+            'subscription-userinfo' => "upload={$user['u']}; download={$user['d']}; total={$user['transfer_enable']}; expire={$user['expired_at']}"
+        ]);
+    }
+
     public function handle()
     {
         $servers = $this->servers;
