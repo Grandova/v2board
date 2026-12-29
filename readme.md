@@ -13,7 +13,7 @@
 
 在「节点管理」中点「+」选择「Lueur」，填写连接端口、服务端口和权限组。Hitch 需使用支持 `node_type=lueur` 的版本，面板类型选择 `xiaov2board`，节点配置示例为 `nodes=lueur:1`。
 
-启用 PHP sodium 和 OpenSSL，在面板的 `.env` 中设置 `MERAKI_SUBSCRIPTION_PASSWORD`，与部署的 Meraki 客户端订阅口令保持一致，并刷新配置缓存。未配置口令时拒绝下发。客户端使用共享口令，请仅通过 HTTPS 分发订阅，妥善保管订阅链接和响应内容。
+加密订阅需要 PHP sodium 和 OpenSSL，无需配置口令。Meraki 客户端使用公开的固定口令，请仅通过 HTTPS 分发订阅，妥善保管订阅链接和响应内容。
 
 Meraki 可直接导入用户的 HTTPS 订阅链接。如需单独获取 Lueur 加密订阅，在原链接后加 `&flag=lueur`，例如 `https://example.com/api/v1/client/subscribe?token=<用户订阅令牌>&flag=lueur`。仅下发该用户权限组内已显示的节点，当前仅启用 TCP。
 

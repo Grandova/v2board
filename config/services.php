@@ -14,10 +14,6 @@ return [
     |
     */
 
-    'meraki' => [
-        'subscription_password' => env('MERAKI_SUBSCRIPTION_PASSWORD'),
-    ],
-
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),

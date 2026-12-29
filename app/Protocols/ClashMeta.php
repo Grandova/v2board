@@ -7,6 +7,9 @@ use Symfony\Component\Yaml\Yaml;
 
 class ClashMeta
 {
+    // Meraki 两端解码器共用的格式常量，不用于用户鉴权。
+    public const MERAKI_PASSWORD = 'PasswordYouStupidFuck';
+
     public $flag = 'meta';
     private $servers;
     private $user;
@@ -19,8 +22,6 @@ class ClashMeta
 
     public function handleLueur()
     {
-        $password = config('services.meraki.subscription_password');
-        if (!is_string($password) || $password === '') abort(503, '未配置 Meraki 订阅口令');
         if (!extension_loaded('sodium') || !extension_loaded('openssl')) {
             abort(500, 'Lueur 订阅需要 PHP sodium 和 openssl 扩展');
         }
@@ -45,7 +46,7 @@ class ClashMeta
         $salt = random_bytes(16);
         $nonce = random_bytes(12);
         $subscriptionKey = sodium_crypto_pwhash(
-            32, $password, $salt, 2, 65536 * 1024, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13
+            32, self::MERAKI_PASSWORD, $salt, 2, 65536 * 1024, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13
         );
         $body = openssl_encrypt($yaml, 'aes-256-gcm', $subscriptionKey, OPENSSL_RAW_DATA, $nonce, $tag);
         sodium_memzero($subscriptionKey);

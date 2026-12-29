@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\Admin;
+use App\Protocols\ClashMeta;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Yaml\Yaml;
 use Tests\TestCase;
@@ -16,7 +17,6 @@ class LueurTest extends TestCase
             'database.default' => 'sqlite',
             'database.connections.sqlite' => ['driver' => 'sqlite', 'database' => ':memory:'],
             'v2board.server_token' => 'local-test',
-            'services.meraki.subscription_password' => bin2hex(random_bytes(16)),
             'v2board.show_info_to_server_enable' => 1
         ]);
         DB::statement('CREATE TABLE v2_server_lueur (
@@ -61,8 +61,7 @@ class LueurTest extends TestCase
     {
         $url = '/api/v1/client/subscribe?flag=lueur&token=';
         $this->getJson($url . 'invalid')->assertForbidden();
-        config(['services.meraki.subscription_password' => null]);
-        $this->getJson($url . 'test-sub')->assertStatus(503);
+        $this->getJson($url)->assertForbidden();
         DB::table('v2_user')->update(['u' => 966]);
         $this->getJson($url . 'test-sub')->assertForbidden();
     }
@@ -85,7 +84,7 @@ class LueurTest extends TestCase
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
             $raw = base64_decode($response->getContent(), true);
             $key = sodium_crypto_pwhash(
-                32, config('services.meraki.subscription_password'), substr($raw, 0, 16), 2, 65536 * 1024, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13
+                32, ClashMeta::MERAKI_PASSWORD, substr($raw, 0, 16), 2, 65536 * 1024, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13
             );
             $yaml = openssl_decrypt(substr($raw, 28, -16), 'aes-256-gcm', $key, OPENSSL_RAW_DATA,
                 substr($raw, 16, 12), substr($raw, -16));
