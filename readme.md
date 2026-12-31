@@ -5,7 +5,7 @@
 ## 本分支支持的后端
  - [修改版V2bX](https://github.com/wyx2685/V2bX)
  - [v2node](https://github.com/wyx2685/v2node)
- - [Hitch](https://github.com/Grandova/Hitch)（独立 Lueur 节点）
+ Hitch（独立 Lueur 节点）
 
 ## Lueur
 
