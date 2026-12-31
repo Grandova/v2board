@@ -3,17 +3,21 @@
 [![](https://img.shields.io/badge/TgChat-@UnOfficialV2board讨论-blue.svg)](https://t.me/unofficialV2board)
 
 ## 本分支支持的后端
- - [修改版V2bX](https://github.com/wyx2685/V2bX)
- - [v2node](https://github.com/wyx2685/v2node)
+ Hitch（独立 Lueur 节点）
 
-## 原版迁移步骤
+## Lueur
+
+本分支增加 Lueur 协议支持和订阅下发。
+
+已有面板升级后，执行 `database/update.sql` 中创建 `v2_server_lueur` 的语句。
+
+## 原版 XiaoV2Board 升级步骤
 
 按以下步骤进行面板代码文件迁移：
 
-    git remote set-url origin https://github.com/wyx2685/v2board  
-    git checkout master  
-    ./update.sh  
-
+    git remote set-url origin https://github.com/Grandova/v2board
+    git checkout master
+    ./update.sh
 
 按以下步骤配置缓存驱动为redis，然后刷新设置缓存，重启队列:
 
@@ -22,7 +26,7 @@
     php artisan config:cache
     php artisan horizon:terminate
 
-最后进入后台重新保存主题： 主题配置-选择default主题-主题设置-确定保存
+最后进入后台重新保存主题：主题配置-选择default主题-主题设置-确定保存
 
 # **V2Board**
 

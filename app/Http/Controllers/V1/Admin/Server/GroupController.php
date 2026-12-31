@@ -5,6 +5,7 @@ namespace App\Http\Controllers\V1\Admin\Server;
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use App\Models\ServerGroup;
+use App\Models\ServerLueur;
 use App\Models\ServerVmess;
 use App\Models\ServerVless;
 use App\Models\User;
@@ -73,6 +74,12 @@ class GroupController extends Controller
 
         $servers = ServerVless::all();
         foreach ($servers as $server) {
+            if (in_array($request->input('id'), $server->group_id)) {
+                abort(500, '该组已被节点所使用，无法删除');
+            }
+        }
+
+        foreach (ServerLueur::get(['group_id']) as $server) {
             if (in_array($request->input('id'), $server->group_id)) {
                 abort(500, '该组已被节点所使用，无法删除');
             }
