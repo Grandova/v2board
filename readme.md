@@ -9,22 +9,17 @@
 
 ## Lueur
 
-已有面板只需执行 `database/update.sql` 中创建 `v2_server_lueur` 的语句，更新代码后清理路由缓存并重启常驻进程。新安装已包含该表。
+本分支增加 Lueur 协议支持和订阅下发。
 
-在「节点管理」中点「+」选择「Lueur」，填写连接端口、服务端口和权限组。Hitch 需使用支持 `node_type=lueur` 的版本，面板类型选择 `xiaov2board`，节点配置示例为 `nodes=lueur:1`。
+已有面板升级后，执行 database/update.sql 中创建 v2_server_lueur 的语句。
 
-加密订阅需要 PHP sodium 和 OpenSSL，无需配置口令。Meraki 客户端使用公开的固定口令，请仅通过 HTTPS 分发订阅，妥善保管订阅链接和响应内容。
-
-Meraki 可直接导入用户的 HTTPS 订阅链接。如需单独获取 Lueur 加密订阅，在原链接后加 `&flag=lueur`，例如 `https://example.com/api/v1/client/subscribe?token=<用户订阅令牌>&flag=lueur`。仅下发该用户权限组内已显示的节点，当前仅启用 TCP。
-
-## 原版迁移步骤
+## 原版 XiaoV2Board 升级步骤
 
 按以下步骤进行面板代码文件迁移：
 
-    git remote set-url origin https://github.com/wyx2685/v2board  
-    git checkout master  
-    ./update.sh  
-
+    git remote set-url origin https://github.com/Grandova/v2board
+    git checkout master
+    ./update.sh
 
 按以下步骤配置缓存驱动为redis，然后刷新设置缓存，重启队列:
 
@@ -33,7 +28,7 @@ Meraki 可直接导入用户的 HTTPS 订阅链接。如需单独获取 Lueur �
     php artisan config:cache
     php artisan horizon:terminate
 
-最后进入后台重新保存主题： 主题配置-选择default主题-主题设置-确定保存
+最后进入后台重新保存主题：主题配置-选择default主题-主题设置-确定保存
 
 # **V2Board**
 
