@@ -11,7 +11,7 @@
 
 本分支增加 Lueur 协议支持和订阅下发。
 
-已有面板升级后，执行 database/update.sql 中创建 v2_server_lueur 的语句。
+已有面板升级后，执行 `database/update.sql` 中创建 `v2_server_lueur` 的语句。
 
 ## 原版 XiaoV2Board 升级步骤
 
