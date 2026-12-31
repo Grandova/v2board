@@ -1,6 +1,6 @@
 <img src="https://avatars.githubusercontent.com/u/56885001?s=200&v=4" alt="logo" width="130" height="130" align="right"/>
 
-[![](https://img.shields.io/badge/TgChat-@UnOfficialV2board讨论-blue.svg)](https://t.me/unofficialV2board)
+[![](https://img.shields.io/badge/TgChat-@Hitch讨论-blue.svg)](https://t.me/FuckAppleMen)
 
 ## 本分支支持的后端
  Hitch（独立 Lueur 节点）
@@ -43,7 +43,7 @@
 Thanks to the open source project license provided by [Jetbrains](https://www.jetbrains.com/)
 
 ## Community
-🔔Telegram Group: [@unofficialV2board](https://t.me/unofficialV2board)  
+🔔Telegram Group: [@Hitch](https://t.me/FuckAppleMen)  
 
 ## How to Feedback
 Follow the template in the issue to submit your question correctly, and we will have someone follow up with you.
